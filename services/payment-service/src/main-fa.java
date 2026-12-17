@@ -8,14 +8,13 @@ public class Main {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
-        server.createContext("/actuator/health/readiness", exchange -> {
-            byte[] resp = "{\"status\":\"UP\"}".getBytes();
-            exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, resp.length);
-            exchange.getResponseBody().write(resp);
-            exchange.close();
+        server.createContext("/actuator/health/readiness", ex -> {
+            byte[] r = "{\"status\":\"DOWN\"}".getBytes();
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(500, r.length);
+            ex.getResponseBody().write(r);
+            ex.close();
         });
-
         server.createContext("/actuator/health/liveness", exchange -> {
             byte[] resp = "{\"status\":\"UP\"}".getBytes();
             exchange.sendResponseHeaders(200, resp.length);
