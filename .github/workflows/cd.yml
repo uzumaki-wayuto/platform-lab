@@ -1,0 +1,33 @@
+name: CD - WSL Podman Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/**'
+      - 'scripts/**'
+  workflow_dispatch:
+    inputs:
+      service:
+        required: true
+        default: payment-service
+
+concurrency:
+  group: cd-${{ github.ref }}-${{ github.event.inputs.service || 'push' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, rhel-runner]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build changed service with Podman
+        run: |
+          SVC="${{ github.event.inputs.service || 'payment-service' }}"
+          podman build -t "localhost/${SVC}:${{ github.sha }}" "services/${SVC}"
+
+      - name: Canary 1→5→10→25→100
+        run: |
+          SVC="${{ github.event.inputs.service || 'payment-service' }}"
+          ./scripts/canary-deploy.sh "$SVC" "${{ github.sha }}" "1,5,10,25,100"
