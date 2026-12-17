@@ -1,0 +1,31 @@
+{
+"services": {
+"payment-service": {
+"host": "payment-service-kbz.apps.platform.myanmarbooking.com",
+"health": "/actuator/health/readiness",
+"port": 8080,
+"stable_port": 18010,
+"canary_port": 19010,
+"backend": "be_payment_service",
+"systemd_unit": "payment-service.service"
+},
+"rms-sms-gateway": {
+"host": "sms.apps.platform.myanmarbooking.com",
+"health": "/actuator/health/readiness",
+"port": 8080,
+"stable_port": 18011,
+"canary_port": 19011,
+"backend": "be_sms_gateway",
+"systemd_unit": "rms-sms-gateway.service"
+},
+"rms-staff-dashboard": {
+"host": "admin-dashboard.apps.platform.myanmarbooking.com",
+"health": "/healthz",
+"port": 8080,
+"stable_port": 18004,
+"canary_port": 19004,
+"backend": "be_admin_dashboard",
+"systemd_unit": "rms-staff-dashboard.service"
+}
+}
+}

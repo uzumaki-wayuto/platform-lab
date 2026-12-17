@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: registry.redhat.io/rhel9/postgresql-15:latest
+    container_name: postgres
+    environment:
+      POSTGRESQL_USER: app
+      POSTGRESQL_PASSWORD: pgpass
+      POSTGRESQL_DATABASE: keycloak
+    volumes:
+      - pgdata:/var/lib/pgsql/data:Z
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks: [platform-net]
+
+  mysql:
+    image: registry.redhat.io/rhel9/mysql-80:latest
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: booking
+      MYSQL_USER: app
+      MYSQL_PASSWORD: mysqlpass
+    volumes:
+      - mysqldata:/var/lib/mysql/data:Z
+    ports:
+      - "127.0.0.1:3306:3306"
+    networks: [platform-net]
+
+  mongodb:
+    image: docker.io/mongodb/mongodb-community-server:7.0-ubi9
+    container_name: mongodb
+    environment:
+      MONGODB_ADMIN_PASSWORD: mongoadmin
+      MONGODB_USER: app
+      MONGODB_PASSWORD: mongopass
+      MONGODB_DATABASE: booking
+    volumes:
+      - mongodata:/var/lib/mongodb/data:Z
+    ports:
+      - "127.0.0.1:27017:27017"
+    networks: [platform-net]
+
+  redis:
+    image: registry.redhat.io/rhel9/redis-7:latest
+    container_name: redis
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - ./redis.conf:/etc/redis/redis.conf:Z
+      - redisdata:/var/lib/redis/data:Z
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks: [platform-net]
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - miniodata:/data:Z
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    networks: [platform-net]
+
+volumes:
+  pgdata:
+  mysqldata:
+  mongodata:
+  redisdata:
+  miniodata:
+
+networks:
+  platform-net:
+    external: true
